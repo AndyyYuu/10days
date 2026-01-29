@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Click Controlled SVG Path</title>
+
+<style>
+  svg {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 300px;
+    height: 300px;
+  transform: scale(1.5);
+  transform-origin: center;
+}
+
+
+  .road,
+  .steps {
+    stroke-dasharray: 744;
+    stroke-dashoffset: 744;
+    transition: stroke-dashoffset 1s ease;
+  }
+
+  .st2 {
+    fill: #b3b3b3;
+    cursor: pointer;
+  }
+  .tooltip {
+  position: absolute;
+  display: none;
+  width: 120px;
+  pointer-events: auto;
+}
+
+.tooltip img {
+  width: 100%;
+  border-radius: 8px;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+}
+
+</style>
+</head>
+
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <style>
+    .st0{fill:none;stroke:#999;stroke-width:2;stroke-miterlimit:10}
+  </style>
+
+  <g id="Layer_1">
+
+    <path class="road"
+      d="M30.16 213.14c47.85-61.32 61-85.9 56.16-90.62-7.14-6.97-60.04 22.79-57 46
+      2.94 22.48 115.32-.75 124 27 3.14 10.05-9.18 19.09-5 25
+      8.54 12.09 73.6-6.39 76-30
+      3.26-32.1-111.39-53.93-109-82
+      1.2-14.1 32-30.41 153.49-42.53"
+      fill="none"
+      stroke="#999"
+      stroke-width="2"
+    />
+
+    <path class="steps"
+      d="M30.16 213.14c47.85-61.32 61-85.9 56.16-90.62-7.14-6.97-60.04 22.79-57 46
+      2.94 22.48 115.32-.75 124 27 3.14 10.05-9.18 19.09-5 25
+      8.54 12.09 73.6-6.39 76-30
+      3.26-32.1-111.39-53.93-109-82
+      1.2-14.1 32-30.41 153.49-42.53"
+      fill="none"
+      stroke="#999"
+      stroke-width="2"
+    />
+
+    <path class="st2"
+      d="M55.96 140.02l-3.27-4.42-4.42 3.27-1.79-2.41
+      4.42-3.27-3.27-4.42 2.41-1.79
+      3.27 4.42 4.42-3.27 1.79 2.41
+      -4.42 3.27 3.27 4.42-2.41 1.79
+
+      M158 200.86l-4.29-3.44-3.44 4.29-2.34-1.88
+      3.44-4.29-4.29-3.44 1.88-2.34
+      4.29 3.44 3.44-4.29 2.34 1.88
+      -3.44 4.29 4.29 3.44-1.88 2.34
+
+      M149 140.86l-4.29-3.44-3.44 4.29-2.34-1.88
+      3.44-4.29-4.29-3.44 1.88-2.34
+      4.29 3.44 3.44-4.29 2.34 1.88
+      -3.44 4.29 4.29 3.44-1.88 2.34
+
+      M212 78.86l-4.29-3.44-3.44 4.29-2.34-1.88
+      3.44-4.29-4.29-3.44 1.88-2.34
+      4.29 3.44 3.44-4.29 2.34 1.88
+      -3.44 4.29 4.29 3.44-1.88 2.34"
+    />
+
+  </g>
+</svg>
+<a class="tooltip" href="google.com" target="_blank">
+  <img src="Andy.jpg" alt="">
+</a>
+
+
+<script>
+  const road = document.querySelector('.road');
+  const steps = document.querySelector('.steps');
+  const cross = document.querySelector('.st2');
+
+  let progress = 0;
+  const totalLength = 744;
+  const stepCount = 4;
+
+cross.addEventListener('click', (e) => {
+  // 1️⃣ 推进线条
+  progress++;
+  if (progress > stepCount) return;
+
+  const offset = totalLength * (1 - progress / stepCount);
+  road.style.strokeDashoffset = offset;
+  steps.style.strokeDashoffset = offset;
+
+  // 2️⃣ 计算点击位置（SVG 坐标系）
+  const pt = svg.createSVGPoint();
+  pt.x = e.clientX;
+  pt.y = e.clientY;
+  const clickPos = pt.matrixTransform(svg.getScreenCTM().inverse());
+
+  // 3️⃣ 找最近的叉
+  let hit = null;
+  let minDist = Infinity;
+
+  crosses.forEach(c => {
+    const dx = clickPos.x - c.x;
+    const dy = clickPos.y - c.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+
+    if (dist < minDist) {
+      minDist = dist;
+      hit = c;
+    }
+  });
+
+  // 4️⃣ 命中阈值内 → 跳转链接
+  if (hit && minDist < 15) {
+    window.open(hit.link, '_blank');
+  }
+});
+
+  const tooltip = document.querySelector('.tooltip');
+
+const crosses = [
+  {
+    x: 56,
+    y: 140,
+    img: 'img1.jpg',
+    link: 'http://google.com'
+  },
+  {
+    x: 149,
+    y: 141,
+    img: 'img2.jpg',
+    link: 'http://bilibili.com'
+  },
+  {
+    x: 158,
+    y: 201,
+    img: 'img3.jpg',
+    link: 'https://baidu.com'
+  },
+  {
+    x: 212,
+    y: 79,
+    img: 'img4.jpg',
+    link: 'https://bilibili.com'
+  }
+];
+const svg = document.querySelector('svg');
+
+svg.addEventListener('mousemove', (e) => {
+  const pt = svg.createSVGPoint();
+  pt.x = e.clientX;
+  pt.y = e.clientY;
+
+  const cursor = pt.matrixTransform(svg.getScreenCTM().inverse());
+
+  let found = false;
+
+  crosses.forEach(cross => {
+    const dx = cursor.x - cross.x;
+    const dy = cursor.y - cross.y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+
+    if (distance < 10) {
+      tooltip.style.display = 'block';
+      tooltip.style.left = cross.x + 20 + 'px';
+      tooltip.style.top = cross.y - 20 + 'px';
+      tooltip.href = cross.link;
+      tooltip.querySelector('img').src = cross.img;
+      found = true;
+    }
+  });
+
+  if (!found) {
+    tooltip.style.display = 'none';
+  }
+});
+
+</script>
+
+</body>
+</html>
